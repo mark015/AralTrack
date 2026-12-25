@@ -365,7 +365,7 @@ After each push, Hostinger pulls the new code. Files that aren't in Git stay as 
 
 Without automatic updates: deploy the new code (Git → Deploy, or upload the changed files); the database is updated on the next page load, or run `php database/migrate.php` over SSH.
 
-The root `.htaccess` sends every request to `public/`, so `config/`, `src/`, `database/` and `storage/` can't be opened from the browser. The portal sets each database connection to the portal's time zone (`Asia/Manila`), so times are right even when the hosting's MySQL runs on UTC.
+The root `.htaccess` sends every request to `public/`, so `config/`, `src/`, `database/` and `storage/` can't be opened from the browser. Page addresses have no `.php`: `public/.htaccess` opens `staff/login.php` for `/staff/login` (and `parent/index.php` for `/parent/`), and an old address with `.php` (a bookmark, an older email) is sent to the new one. Forms and the PayMongo webhook that send data to a `.php` address are served as they are. The portal sets each database connection to the portal's time zone (`Asia/Manila`), so times are right even when the hosting's MySQL runs on UTC.
 
 **Don't put the demo data online with the demo passwords**: they are published in this README. Install without `--seed`, or change every demo account's password first.
 

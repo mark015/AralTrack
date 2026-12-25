@@ -14,6 +14,17 @@ const OFFLINE = new URL('offline.html', scope).href;
 const ATTENDANCE = new URL('offline-attendance.html', scope).href;
 const SETTINGS = new URL('__offline-pages', scope).href;
 const ASSETS = new URL('assets/', scope).pathname;
+const GATE_PAGE = new URL('gate/', scope).href;
+
+/**
+ * A page address as the portal writes it, without ".php" (public/.htaccess): "…/teacher/class.php?id=3" becomes
+ * "…/teacher/class?id=3" and "…/parent/index.php" becomes "…/parent/". Older bookmarks and saved pages still have it.
+ */
+function cleanUrl(href) {
+    const url = new URL(href);
+    url.pathname = url.pathname.replace(/(^|\/)index\.php$/, '$1').replace(/\.php$/, '');
+    return url.href;
+}
 
 // Everything the offline attendance page needs, saved when the app is installed or first opened.
 const SHELL_FILES = [
@@ -43,9 +54,22 @@ self.addEventListener('activate', (event) => {
     event.waitUntil(
         caches.keys()
             .then((keys) => Promise.all(keys.filter((key) => ![VERSION, SHELL, PAGES, GATE].includes(key)).map((key) => caches.delete(key))))
+            .then(() => Promise.all([renameSaved(PAGES), renameSaved(GATE)]).catch(() => {}))
             .then(() => self.clients.claim())
     );
 });
+
+/** Pages saved under an address with ".php" (before the addresses lost it) are kept under the new address. */
+async function renameSaved(name) {
+    if (!(await caches.has(name))) return;
+    const cache = await caches.open(name);
+    for (const request of await cache.keys()) {
+        const clean = cleanUrl(request.url);
+        if (clean === request.url) continue;
+        if (!(await cache.match(clean))) await cache.put(clean, await cache.match(request));
+        await cache.delete(request);
+    }
+}
 
 /** Keeps the saved copy of an offline-shell file up to date when it is fetched online. */
 async function refreshShell(request, response) {
@@ -72,7 +96,7 @@ async function keepPage(url, response) {
     const html = await response.text();
     const title = ((html.match(/<title>([\s\S]*?)<\/title>/i) || [])[1] || '')
         .replace(/&amp;/g, '&').replace(/&#039;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/\s*·[^·]*$/, '').trim();
-    await (await caches.open(PAGES)).put(url, new Response(html, {headers: {
+    await (await caches.open(PAGES)).put(cleanUrl(url), new Response(html, {headers: {
         'Content-Type': 'text/html; charset=utf-8',
         'X-Offline-Save': settings.key,
         'X-Saved-At': String(Date.now()),
@@ -84,7 +108,7 @@ async function keepPage(url, response) {
 async function savedCopy(url) {
     const settings = await pageSettings();
     if (!settings) return null;
-    const saved = await (await caches.open(PAGES)).match(url);
+    const saved = await (await caches.open(PAGES)).match(cleanUrl(url));
     if (!saved || saved.headers.get('X-Offline-Save') !== settings.key) return null;
     const when = new Date(Number(saved.headers.get('X-Saved-At')) || Date.now())
         .toLocaleString([], {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'});
@@ -92,7 +116,7 @@ async function savedCopy(url) {
         + 'border-bottom:1px solid #f6dea0;padding:8px 16px;font:600 14px/1.45 system-ui,-apple-system,sans-serif;text-align:center">'
         + 'You\'re offline · this is your saved copy from ' + when + '. Changes can\'t be saved until you\'re back online.</div>'
         + '<script>document.addEventListener("DOMContentLoaded",function(){'
-        + 'document.querySelectorAll("form").forEach(function(f){if(String(f.method).toLowerCase()==="post"&&!/logout\\.php/.test(f.action)){'
+        + 'document.querySelectorAll("form").forEach(function(f){if(String(f.method).toLowerCase()==="post"&&!/logout(\\.php)?([?#]|$)/.test(f.action)){'
         + 'f.querySelectorAll("button,input[type=submit]").forEach(function(b){b.disabled=true;});}});});'
         + 'window.addEventListener("online",function(){location.reload();});</script>';
     const html = (await saved.text()).replace(/<body[^>]*>/i, (tag) => tag + bar);
@@ -104,13 +128,13 @@ async function savedCopy(url) {
  * always: the live attendance pages (they can't work offline); otherwise only when no saved copy exists.
  */
 function attendanceFor(url) {
-    const page = url.pathname.slice(new URL(scope).pathname.length);
+    const page = new URL(cleanUrl(url.href)).pathname.slice(new URL(scope).pathname.length); // e.g. "teacher/class"
     const id = /^\d+$/.test(url.searchParams.get('id') || '') ? url.searchParams.get('id') : '';
     const to = (query) => new URL('offline-attendance.html' + query, scope).href;
-    if (page === 'teacher/session.php') return {always: true, url: to(id ? '?session=' + id : '')};
-    if (page === 'teacher/attendance.php') return {always: true, url: to(id ? '?class=' + id : '')};
-    if (['teacher/class.php', 'teacher/class-record.php', 'teacher/posts.php'].includes(page)) return {always: false, url: to(id ? '?class=' + id : '')};
-    if (page === 'teacher/index.php' || page === 'teacher/') return {always: false, url: to('')};
+    if (page === 'teacher/session') return {always: true, url: to(id ? '?session=' + id : '')};
+    if (page === 'teacher/attendance') return {always: true, url: to(id ? '?class=' + id : '')};
+    if (['teacher/class', 'teacher/class-record', 'teacher/posts'].includes(page)) return {always: false, url: to(id ? '?class=' + id : '')};
+    if (page === 'teacher/' || page === 'teacher') return {always: false, url: to('')};
     return null;
 }
 
@@ -120,11 +144,11 @@ self.addEventListener('fetch', (event) => {
     if (url.origin !== self.location.origin) return;
 
     // Signing out: delete the saved pages (the sign-out itself goes to the server as usual).
-    if (request.method === 'POST' && url.pathname.endsWith('logout.php')) {
+    if (request.method === 'POST' && /\/logout(\.php)?$/.test(url.pathname)) {
         event.waitUntil(Promise.all([caches.delete(PAGES), caches.delete(GATE)]));
         return;
     }
-    const gatePage = url.pathname === new URL('gate/index.php', scope).pathname;
+    const gatePage = cleanUrl(url.origin + url.pathname) === GATE_PAGE;
     if (request.method !== 'GET') return;
 
     // Pages always come from the server. Without a connection: the offline attendance page, the saved copy of
@@ -137,7 +161,7 @@ self.addEventListener('fetch', (event) => {
                     if (isAttendance) await refreshShell(request, response);
                     else if (gatePage && response.ok && response.headers.get('X-Gate-Page')) {
                         const copy = response.clone();
-                        event.waitUntil(caches.open(GATE).then((cache) => cache.put(url.origin + url.pathname, copy)).catch(() => {}));
+                        event.waitUntil(caches.open(GATE).then((cache) => cache.put(GATE_PAGE, copy)).catch(() => {}));
                     } else if (response.headers.get('X-Offline-Save')) event.waitUntil(keepPage(request.url, response.clone()).catch(() => {}));
                     return response;
                 })
@@ -147,7 +171,7 @@ self.addEventListener('fetch', (event) => {
                     }
                     // The gate scanner keeps working without internet (it saves scans on the device)
                     if (gatePage) {
-                        const kept = await caches.match(url.origin + url.pathname, {cacheName: GATE});
+                        const kept = await caches.match(GATE_PAGE, {cacheName: GATE});
                         if (kept) return kept;
                     }
                     // A teacher's attendance page without internet: the offline attendance page, on that class

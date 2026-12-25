@@ -30,7 +30,7 @@ final class Invites
 
     public static function link(string $token): string
     {
-        return (Mailer::appUrl() ?? rtrim(public_url(''), '/')) . '/join.php?token=' . $token;
+        return (Mailer::appUrl() ?? rtrim(public_url(''), '/')) . '/join?token=' . $token;
     }
 
     /** Emails the invitation when email is set up. Returns true when it was sent. */

@@ -79,7 +79,7 @@
             }
             if (!pages.length) return;
             // Home pages first (My classes, My children, Home), then by name
-            var home = function (page) { return /\/index\.php$/.test(new URL(page.url).pathname) ? 0 : 1; };
+            var home = function (page) { return /\/(index\.php)?$/.test(new URL(page.url).pathname) ? 0 : 1; };
             pages.sort(function (a, b) { return home(a) - home(b) || a.title.localeCompare(b.title); });
             var list = document.getElementById('saved');
             pages.forEach(function (page) {

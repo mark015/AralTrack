@@ -124,7 +124,21 @@ function e(mixed $value): string
 
 function url(string $path = ''): string
 {
-    return rtrim((string) config('base_url'), '/') . '/' . ltrim($path, '/');
+    return rtrim((string) config('base_url'), '/') . '/' . ltrim(page_path($path), '/');
+}
+
+/**
+ * A page's address without ".php", as public/.htaccess serves it: "teacher/class.php?id=3" → "teacher/class?id=3",
+ * "parent/index.php" → "parent/", "index.php#start" → "#start". Other files (assets, sw.js) are unchanged.
+ */
+function page_path(string $path): string
+{
+    $end = strcspn($path, '?#');
+    $file = substr($path, 0, $end);
+    if (str_ends_with($file, '.php')) {
+        $file = preg_match('~(^|/)index\.php$~', $file) ? substr($file, 0, -9) : substr($file, 0, -4);
+    }
+    return $file . substr($path, $end);
 }
 
 /**
@@ -574,7 +588,7 @@ function public_url(string $path = ''): string
         $https = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
         $base = ($https ? 'https' : 'http') . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . rtrim((string) config('base_url'), '/');
     }
-    return $base . '/' . ltrim($path, '/');
+    return $base . '/' . ltrim(page_path($path), '/');
 }
 
 /** <datalist> of common strands, for the section strand box (any text is still allowed). */

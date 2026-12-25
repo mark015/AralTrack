@@ -1,0 +1,23 @@
+# Page addresses without ".php": /staff/login opens staff/login.php, /parent/ opens parent/index.php.
+# The root .htaccess sends every request into this folder first; the links the portal makes have no ".php"
+# (url() in src/helpers.php).
+Options -MultiViews
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # An old address with ".php" (a bookmark, an older email or printed slip): go to the address without it.
+    # Only when a page is opened (GET/HEAD): a form, an app request or the PayMongo webhook that sends data to a
+    # ".php" address is served as it is, since a redirect would lose what was sent.
+    RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+    RewriteCond %{THE_REQUEST} \s/+((?:[^?\s]*/)?)index\.php[?\s] [NC]
+    RewriteRule ^ /%1 [R=301,NE,L]
+    RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+    RewriteCond %{THE_REQUEST} \s/+([^?\s]+)\.php[?\s] [NC]
+    RewriteRule ^ /%1 [R=301,NE,L]
+
+    # An address without ".php": the PHP file of that name
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME}.php -f
+    RewriteRule ^(.+)$ $1.php [L]
+</IfModule>

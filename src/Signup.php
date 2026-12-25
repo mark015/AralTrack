@@ -117,7 +117,7 @@ final class Signup
         }
         $token = bin2hex(random_bytes(24));
         self::store((int) $user['id'], 'reset', hash('sha256', $token), self::RESET_MINUTES);
-        $link = Mailer::appUrl() . '/staff/reset.php?token=' . $token;
+        $link = Mailer::appUrl() . '/staff/reset?token=' . $token;
         $app = config('app_name');
         Mailer::send(
             (string) $user['email'],

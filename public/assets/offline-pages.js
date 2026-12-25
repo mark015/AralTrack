@@ -108,7 +108,7 @@
     });
 
     // Signing out deletes the saved pages (sw.js does it too, for sign-outs it sees)
-    document.querySelectorAll('form[action$="logout.php"]').forEach(function (form) {
+    document.querySelectorAll('form[action$="/logout"], form[action$="logout.php"]').forEach(function (form) {
         form.addEventListener('submit', function () { caches.delete(CACHE); });
     });
 

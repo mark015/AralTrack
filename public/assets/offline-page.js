@@ -73,7 +73,7 @@
         Off.sync(staffId, pack.csrf, pack.api).then(function (outcome) {
             showNet();
             if (outcome.signin) {
-                notice('warning', 'To send the attendance, sign in again: <a href="staff/login.php">Sign in</a>. It is sent automatically after you sign in.', true);
+                notice('warning', 'To send the attendance, sign in again: <a href="staff/login">Sign in</a>. It is sent automatically after you sign in.', true);
             } else if (outcome.sent) {
                 var problems = (outcome.results || []).filter(function (r) { return !r.ok && r.message; });
                 var message = 'Sent ' + outcome.sent + ' attendance record(s) to the server.'
@@ -125,7 +125,7 @@
             + '<button type="button" class="btn btn-outline-primary" id="send-now"><i class="bi bi-cloud-upload me-1"></i>Send now</button></div>';
         if (stale) {
             html += '<div class="alert alert-warning"><i class="bi bi-exclamation-triangle-fill"></i><div>These class lists were saved on '
-                + esc(pack.date) + '. New learners or replaced ID cards since then are not included. Open <a href="teacher/index.php">My classes</a> while online to update them.</div></div>';
+                + esc(pack.date) + '. New learners or replaced ID cards since then are not included. Open <a href="teacher/">My classes</a> while online to update them.</div></div>';
         }
         html += '<p class="small text-secondary">The attendance is kept on this phone and sent to the server automatically when there is internet. '
             + 'Parents get their notifications then.</p><div class="row g-3">';
@@ -412,7 +412,7 @@
                 + '<h1 class="h5">No class lists on this phone yet</h1>'
                 + '<p class="text-secondary">While you have internet, sign in and open <strong>My classes</strong>. Your class lists are then saved on this phone, '
                 + 'and you can take attendance here even without internet.</p>'
-                + '<a class="btn btn-primary" href="teacher/index.php">Open My classes</a></div></div>';
+                + '<a class="btn btn-primary" href="teacher/">Open My classes</a></div></div>';
             return;
         }
         var match = /^#class-(\d+)$/.exec(location.hash);

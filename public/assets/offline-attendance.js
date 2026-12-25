@@ -323,7 +323,7 @@
         setInterval(trySync, 30000);
 
         // Signing out deletes the class lists (learner names) from this phone, but keeps unsent records.
-        document.querySelectorAll('form[action$="staff/logout.php"]').forEach(function (form) {
+        document.querySelectorAll('form[action$="staff/logout"], form[action$="staff/logout.php"]').forEach(function (form) {
             form.addEventListener('submit', function (event) {
                 var n = Off.pending(staffId);
                 if (n && !confirm(n + ' attendance record(s) saved on this phone have not been sent yet. They stay on this phone and are sent the next time you sign in here. Sign out?')) {
@@ -333,9 +333,9 @@
                 Off.dropPack(staffId);
             });
         });
-    } else if (/staff\/login\.php$/.test(location.pathname)) {
+    } else if (/staff\/login(\.php)?$/.test(location.pathname)) {
         var waiting = Off.allPending();
-        var form = document.querySelector('form[action$="staff/login.php"]');
+        var form = document.querySelector('form[action$="staff/login"], form[action$="staff/login.php"]');
         if (waiting && form) {
             var who = Off.who();
             var note = document.createElement('div');
