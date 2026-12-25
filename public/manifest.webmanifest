@@ -1,6 +1,6 @@
 {
-  "name": "AralTrack",
-  "short_name": "AralTrack",
+  "name": "AralHub",
+  "short_name": "AralHub",
   "description": "Grades, class attendance, schedules and school news for learners, parents and teachers.",
   "start_url": "./",
   "scope": "./",

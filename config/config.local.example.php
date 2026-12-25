@@ -29,7 +29,7 @@ return [
     'mail' => [
         'transport'  => 'smtp',
         'from'       => 'no-reply@yourdomain.com',
-        'from_name'  => 'AralTrack',
+        'from_name'  => 'AralHub',
         'host'       => 'smtp.hostinger.com',
         'port'       => 465,
         'encryption' => 'ssl',

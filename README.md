@@ -1,4 +1,4 @@
-# AralTrack: school portal for Senior High School
+# AralHub: school portal for Senior High School
 
 A school portal for Grade 11 and 12 learners, their parents, subject teachers and school staff. One installation can
 serve **many schools** (each with its own separate data), run by a **platform owner**; see *Many schools* below.

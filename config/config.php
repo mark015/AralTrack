@@ -1,9 +1,9 @@
 <?php
-// Settings for AralTrack (the school portal).
+// Settings for AralHub (the school portal).
 // This folder is not reachable from the browser (see the .htaccess files).
 
 return [
-    'app_name'    => 'AralTrack',
+    'app_name'    => 'AralHub',
     'school_name' => 'Sample Senior High School',
     'base_url'    => '/student-portal',   // URL path of this folder under htdocs, no trailing slash
     'debug'       => false,               // true shows error details: only on your own computer (set it in config.local.php)
@@ -28,7 +28,7 @@ return [
     'mail' => [
         'transport'  => 'log',
         'from'       => '',          // e.g. 'no-reply@yourdomain.com' (for smtp: the mailbox you sign in with)
-        'from_name'  => 'AralTrack',
+        'from_name'  => 'AralHub',
         'host'       => '',
         'port'       => 465,
         'encryption' => 'ssl',       // 'ssl' (port 465), 'tls' (port 587) or '' (no encryption)

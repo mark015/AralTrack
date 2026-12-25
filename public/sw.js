@@ -193,7 +193,7 @@ self.addEventListener('push', (event) => {
         data = {body: event.data ? event.data.text() : ''};
     }
     const target = new URL(data.url || '', scope);
-    event.waitUntil(self.registration.showNotification(data.title || 'AralTrack', {
+    event.waitUntil(self.registration.showNotification(data.title || 'AralHub', {
         body: data.body || '',
         icon: new URL('assets/icons/icon-192.png', scope).href,
         badge: new URL('assets/icons/icon-192.png', scope).href,
