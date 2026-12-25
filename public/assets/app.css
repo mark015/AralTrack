@@ -839,6 +839,9 @@ main.container { padding-top: 1.75rem !important; padding-bottom: 3rem !importan
 @media (max-width: 575.98px) {
     .landing-section { padding-top: 2.75rem; padding-bottom: 2.75rem; }
     .mock-card { padding: 1rem; }
+    /* A g-5 row reaches 1.5rem past each side, more than the container's .75rem padding on phones, which made the
+       page scroll sideways. Narrower gaps between columns here; the space between stacked columns stays 3rem. */
+    .row.g-5 { --bs-gutter-x: 1.5rem; }
 }
 
 /* The platform owner looking at a school's portal to help it */
