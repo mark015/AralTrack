@@ -404,6 +404,7 @@ public/               the pages
   platform/                   platform owner console: schools, demo requests, billing, backups
   print/                      SF9, SF10, certificates
   messages.php, requests.php, news.php, privacy.php, file.php
+  media/                      the one-minute video on the home page (outside assets/, which the service worker caches)
   manifest.webmanifest, sw.js, offline.html   installable app
   offline-attendance.html     attendance without internet (assets/offline-attendance.js, offline-page.js)
 ```

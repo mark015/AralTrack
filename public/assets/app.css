@@ -830,6 +830,12 @@ main.container { padding-top: 1.75rem !important; padding-bottom: 3rem !importan
     border-radius: 50%; background: var(--sp-navy-900); color: #fff; font-weight: 700;
 }
 .faq .accordion-button { font-weight: 600; }
+.video-frame {
+    max-width: 340px; margin: 0 auto; aspect-ratio: 9 / 16;
+    border-radius: 28px; overflow: hidden; background: var(--sp-navy-950);
+    box-shadow: 0 34px 70px -24px rgba(3, 10, 36, .6);
+}
+.video-frame video { display: block; width: 100%; height: 100%; object-fit: cover; }
 @media (max-width: 575.98px) {
     .landing-section { padding-top: 2.75rem; padding-bottom: 2.75rem; }
     .mock-card { padding: 1rem; }

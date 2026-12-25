@@ -93,6 +93,7 @@ require APP_ROOT . '/templates/header.php';
                     <a class="btn btn-accent btn-lg" href="#start"><i class="bi bi-calendar-check me-1" aria-hidden="true"></i>Request a free demo</a>
                     <a class="btn btn-outline-light btn-lg" href="#signin">Sign in</a>
                 </div>
+                <p class="hero-proof mb-2"><a class="link-light fw-semibold" href="#video"><i class="bi bi-play-circle-fill" aria-hidden="true"></i> Watch the one-minute video</a></p>
                 <?php if ($signupOpen): ?>
                     <p class="hero-proof mb-2">Teacher? <a class="link-light fw-semibold" href="<?= e(url('signup.php')) ?>">Start free with your own classes <i class="bi bi-arrow-right" aria-hidden="true"></i></a></p>
                 <?php endif; ?>
@@ -132,6 +133,34 @@ require APP_ROOT . '/templates/header.php';
     <?php foreach (['LRN sign-in', '2 semesters · Q1–Q4', 'WW · PT · QA class record', 'SF1 · SF2 · SF5 · SF9 · SF10', 'Data Privacy Act–ready'] as $chip): ?>
         <span><i class="bi bi-check-lg" aria-hidden="true"></i><?= e($chip) ?></span>
     <?php endforeach; ?>
+</section>
+
+<?php // The video is in media/, not assets/: the service worker answers assets/ from its cache, which can't keep the
+      // partial (Range) responses a video player asks for. preload="none" so phones only download it when played. ?>
+<section class="container landing-section" id="video">
+    <div class="row g-5 align-items-center justify-content-center">
+        <div class="col-lg-5 order-lg-2">
+            <span class="section-title">See it in one minute</span>
+            <h2 class="mb-3">Scan the class. Parents know right away.</h2>
+            <p class="text-secondary">One school day with <?= e(config('app_name')) ?>: the teacher scans the learners' QR ID cards, Juan's mother is told on her phone that he is absent, she sends an excuse letter, the adviser approves it, and the grades and report card appear online.</p>
+            <ul class="check-list">
+                <li>Attendance in seconds with the learners' QR ID cards</li>
+                <li>Parents are told about an absence right away</li>
+                <li>Excuse letters, class record, grades and report cards in the same portal</li>
+            </ul>
+            <p class="small text-secondary mb-0"><i class="bi bi-translate me-1" aria-hidden="true"></i>Narrated in Filipino, with captions.</p>
+        </div>
+        <div class="col-sm-8 col-md-6 col-lg-4 order-lg-1">
+            <div class="video-frame">
+                <video class="w-100" controls playsinline preload="none" width="720" height="1280"
+                       poster="<?= e(asset('media/aralhub-intro-poster.jpg')) ?>"
+                       aria-label="<?= e(config('app_name')) ?> in one minute: QR attendance, a parent told about an absence, an excuse letter and the report card. Narrated in Filipino, with captions.">
+                    <source src="<?= e(asset('media/aralhub-intro.mp4')) ?>" type="video/mp4">
+                    <a href="<?= e(asset('media/aralhub-intro.mp4')) ?>">Download the video (MP4, 5 MB)</a>
+                </video>
+            </div>
+        </div>
+    </div>
 </section>
 
 <section class="container landing-section" id="features">
